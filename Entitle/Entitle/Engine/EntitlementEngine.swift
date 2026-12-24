@@ -79,11 +79,13 @@ enum EntitlementEngine {
                         EntitleLog.log("WARN: profile has no Entitlements dictionary")
                     }
                 case .failure(let error):
+                    analysis.profileReadFailed = true
                     let message = "embedded.mobileprovision could not be parsed. \(error.localizedDescription)"
                     analysis.notes.append(message)
                     EntitleLog.log("ERROR: \(message)")
                 }
             } catch {
+                analysis.profileReadFailed = true
                 let message = "embedded.mobileprovision could not be read: \(error.localizedDescription)"
                 analysis.notes.append(message)
                 EntitleLog.log("ERROR: \(message)")

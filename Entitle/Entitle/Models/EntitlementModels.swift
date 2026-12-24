@@ -20,6 +20,8 @@ struct IPAAnalysis: @unchecked Sendable {
     var build: String? = nil
     var executableName: String? = nil
     var profileFound: Bool = false
+    /// True when embedded.mobileprovision is in the IPA but could not be read or parsed.
+    var profileReadFailed: Bool = false
     var profileEntitlements: [String: Any] = [:]
     var signatureEntitlements: [String: Any]? = nil
     var profileInfo = ProfileInfo()

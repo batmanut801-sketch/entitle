@@ -138,18 +138,29 @@ struct ResultsView: View {
                     }
                 }
                 .cardRow()
-            } else {
+            } else if analysis.profileReadFailed {
                 NoteRow(
-                    text: "No provisioning profile was read from this IPA. The notes at the bottom say why.",
+                    text: "embedded.mobileprovision was found, but it could not be read. The notes at the bottom say why.",
                     icon: "exclamationmark.triangle.fill",
                     tint: Theme.orange
+                )
+                .cardRow()
+            } else {
+                NoteRow(
+                    text: analysis.signatureEntitlements?.isEmpty == false
+                        ? "No profile in this IPA. Entitlements come from the app signature."
+                        : "No profile in this IPA. The notes at the bottom say why.",
+                    icon: "info.circle.fill",
+                    tint: Theme.accent
                 )
                 .cardRow()
             }
         } header: {
             SectionHeader(
                 title: "Provisioning profile",
-                subtitle: analysis.profileFound ? "embedded.mobileprovision · \(analysis.profileEntitlements.count) \(analysis.profileEntitlements.count == 1 ? "key" : "keys")" : nil
+                subtitle: analysis.profileFound
+                    ? "embedded.mobileprovision · \(analysis.profileEntitlements.count) \(analysis.profileEntitlements.count == 1 ? "key" : "keys")"
+                    : "Not in this IPA"
             )
         }
     }

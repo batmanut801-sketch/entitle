@@ -50,7 +50,7 @@ jobs:
             -archivePath build/Entitle.xcarchive \
             -derivedDataPath build/DerivedData \
             MARKETING_VERSION="1.0.0" \
-            CURRENT_PROJECT_VERSION="3" \
+            CURRENT_PROJECT_VERSION="4" \
             TARGETED_DEVICE_FAMILY="1" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
@@ -107,7 +107,7 @@ jobs:
           test "$BUNDLE_ID" = "com.frankie.entitle"
           test "$(/usr/libexec/PlistBuddy -c 'Print :UIFileSharingEnabled' Payload/Entitle.app/Info.plist)" = "true"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Payload/Entitle.app/Info.plist)" = "1.0.0"
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' Payload/Entitle.app/Info.plist)" = "3"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' Payload/Entitle.app/Info.plist)" = "4"
           echo "IPA is valid and unsigned."
 
       - name: Upload IPA artifact
@@ -124,11 +124,11 @@ jobs:
         run: |
           set -euo pipefail
           TAG="ipa-${{ github.run_number }}"
-          NOTES="Unsigned Entitle IPA (iOS 17+, arm64), version 1.0.0 (build 3), bundle id com.frankie.entitle, from run ${{ github.run_id }}.
+          NOTES="Unsigned Entitle IPA (iOS 17+, arm64), version 1.0.0 (build 4), bundle id com.frankie.entitle, from run ${{ github.run_id }}.
           Reads entitlements from embedded.mobileprovision and the app binary code signature, merges them, shows a diff note, edits keys with their real plist types, and exports entitlements-<appname>.plist as an XML plist to On My iPhone > Entitle."
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" Entitle.ipa --repo "$GITHUB_REPOSITORY" --clobber
-            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "Entitle 1.0.0 (build 3)" --notes "$NOTES"
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "Entitle 1.0.0 (build 4)" --notes "$NOTES"
           else
-            gh release create "$TAG" Entitle.ipa --repo "$GITHUB_REPOSITORY" --title "Entitle 1.0.0 (build 3)" --notes "$NOTES"
+            gh release create "$TAG" Entitle.ipa --repo "$GITHUB_REPOSITORY" --title "Entitle 1.0.0 (build 4)" --notes "$NOTES"
           fi

@@ -121,7 +121,7 @@ struct OpenView: View {
                 .accessibilityLabel("Support Entitle. I'm here helping the community and would appreciate your help. Venmo me at https://venmo.com/u/Frank-Contreras-80")
                 .accessibilityIdentifier("venmoSupportLink")
 
-                Text("Version 1.0.0 (3)")
+                Text("Version 1.0.0 (4)")
                     .font(.caption2)
                     .foregroundStyle(Theme.faint)
                     .padding(.bottom, 12)

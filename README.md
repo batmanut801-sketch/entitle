@@ -4,8 +4,8 @@ Entitle is a standalone SwiftUI iPhone app that reads the entitlements in an IPA
 
 - Bundle id: `com.frankie.entitle`
 - iOS 17 or later, iPhone, SwiftUI, dark look
-- Version 1.0.0 (build 3)
-- Download: [Entitle.ipa](https://github.com/batmanut801-sketch/entitle/releases/download/ipa-3/Entitle.ipa) (unsigned, from release `ipa-3`)
+- Version 1.0.0 (build 4)
+- Download: [Entitle.ipa](https://github.com/batmanut801-sketch/entitle/releases/download/ipa-4/Entitle.ipa) (unsigned, from release `ipa-4`)
 
 ## What the app does
 

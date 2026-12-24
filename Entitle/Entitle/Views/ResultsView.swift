@@ -288,7 +288,7 @@ struct ResultsView: View {
                         Text("Export .entitlements")
                         Spacer(minLength: 0)
                         Text("\(store.entitlements.count)")
-                            .font(.system(.footnote, weight: .bold, design: .rounded))
+                            .font(.system(.footnote, design: .rounded, weight: .bold))
                             .padding(.horizontal, 9)
                             .padding(.vertical, 3)
                             .background(Color.white.opacity(0.18), in: Capsule())

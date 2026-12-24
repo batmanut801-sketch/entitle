@@ -17,12 +17,12 @@ jobs:
         run: xcodebuild -version
 
       - name: Generate app icon
-        run: python3 samples/make_icon.py Entitle/Entitle/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+        run: python3 Entitle/samples/make_icon.py Entitle/Entitle/Assets.xcassets/AppIcon.appiconset/AppIcon.png
 
       - name: Test engine on sample IPAs
         run: |
           set -euo pipefail
-          python3 samples/make_test_ipa.py /tmp/entitle-test
+          python3 Entitle/samples/make_test_ipa.py /tmp/entitle-test
           swiftc -O -parse-as-library \
             Entitle/Entitle/Models/EntitlementModels.swift \
             Entitle/Entitle/Engine/ByteReader.swift \
@@ -32,7 +32,7 @@ jobs:
             Entitle/Entitle/Engine/EntitlementLog.swift \
             Entitle/Entitle/Engine/EntitlementEngine.swift \
             Entitle/Entitle/Services/AppPaths.swift \
-            samples/EngineTests.swift \
+            Entitle/samples/EngineTests.swift \
             -o /tmp/entitle-engine-tests
           /tmp/entitle-engine-tests /tmp/entitle-test
 

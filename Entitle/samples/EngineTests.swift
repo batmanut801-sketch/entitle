@@ -153,7 +153,8 @@ struct EngineTests {
         } else {
             check(false, "raw editor: invalid XML should be rejected")
         }
-        if case .failure = EntitlementValues.parseRawXML(EntitlementValues.rawXML("plain string")) {
+        let noValueXML = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><plist version=\"1.0\"><dict><key>other</key><string>x</string></dict></plist>"
+        if case .failure = EntitlementValues.parseRawXML(noValueXML) {
             check(true, "raw editor: plist without a value key is rejected")
         } else {
             check(false, "raw editor: plist without a value key should be rejected")

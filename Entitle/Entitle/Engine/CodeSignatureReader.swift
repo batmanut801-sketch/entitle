@@ -124,7 +124,10 @@ enum CodeSignatureReader {
         }
         let ncmds = u32(shr, 16) ?? 0
         let sizeofcmds = u32(shr, 20) ?? 0
-        guard ncmds > 0, ncmds <= 20_000 else {
+        if ncmds == 0 && sizeofcmds == 0 {
+            throw CodeSignatureError.noSignature
+        }
+        guard ncmds <= 20_000 else {
             throw CodeSignatureError.badSignature("The Mach-O load command count is not valid.")
         }
         guard Int(sizeofcmds) <= maxLoadCommands, UInt64(headerSize) + UInt64(sizeofcmds) <= sliceSize else {

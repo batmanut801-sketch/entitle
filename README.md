@@ -4,8 +4,8 @@ Entitle is a standalone SwiftUI iPhone app that reads the entitlements in an IPA
 
 - Bundle id: `com.frankie.entitle`
 - iOS 17 or later, iPhone, SwiftUI, dark look
-- Version 1.0.0 (build 1)
-- Download: [Entitle.ipa](https://github.com/batmanut801-sketch/entitle/releases/download/ipa-1/Entitle.ipa) (unsigned, from release `ipa-1`)
+- Version 1.0.0 (build 3)
+- Download: [Entitle.ipa](https://github.com/batmanut801-sketch/entitle/releases/download/ipa-3/Entitle.ipa) (unsigned, from release `ipa-3`)
 
 ## What the app does
 
@@ -47,3 +47,7 @@ Entitle/
 ## Notes for the signer
 
 The exported file is a plain XML plist dictionary, the same format Xcode uses for `.entitlements` files. In your signer, choose the option to import or add entitlements, then pick `entitlements-<appname>.plist` from `On My iPhone > Entitle`. Your signing certificate and provisioning profile still decide which entitlements the signer accepts.
+
+## Support
+
+I'm here helping the community and would appreciate your help. Venmo me at https://venmo.com/u/Frank-Contreras-80

@@ -99,7 +99,29 @@ struct OpenView: View {
                     }
                 }
 
-                Text("Version 1.0.0 (2)")
+                Link(destination: URL(string: "https://venmo.com/u/Frank-Contreras-80")!) {
+                    Card {
+                        HStack(alignment: .top, spacing: 10) {
+                            Image(systemName: "heart.fill")
+                                .foregroundStyle(Theme.red)
+                            (
+                                Text("I'm here helping the community and would appreciate your help. Venmo me at ")
+                                    .foregroundStyle(Theme.muted)
+                                + Text("https://venmo.com/u/Frank-Contreras-80")
+                                    .foregroundStyle(Theme.accent)
+                                    .underline()
+                            )
+                            .font(.footnote)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Support Entitle. I'm here helping the community and would appreciate your help. Venmo me at https://venmo.com/u/Frank-Contreras-80")
+                .accessibilityIdentifier("venmoSupportLink")
+
+                Text("Version 1.0.0 (3)")
                     .font(.caption2)
                     .foregroundStyle(Theme.faint)
                     .padding(.bottom, 12)

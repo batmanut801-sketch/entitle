@@ -117,7 +117,7 @@ struct StepRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             Text(number)
-                .font(.system(.footnote, weight: .bold, design: .rounded))
+                .font(.system(.footnote, design: .rounded, weight: .bold))
                 .foregroundStyle(Theme.accent)
                 .frame(width: 26, height: 26)
                 .background(Theme.accent.opacity(0.16), in: Circle())

@@ -121,7 +121,7 @@ struct TypeBadge: View {
 
     var body: some View {
         Text(kind.shortTitle)
-            .font(.system(.caption2, weight: .semibold, design: .monospaced))
+            .font(.system(.caption2, design: .monospaced, weight: .semibold))
             .foregroundStyle(Theme.accent)
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
@@ -205,7 +205,7 @@ struct StatChip: View {
     var body: some View {
         HStack(spacing: 4) {
             Text(value)
-                .font(.system(.caption, weight: .bold, design: .rounded))
+                .font(.system(.caption, design: .rounded, weight: .bold))
                 .foregroundStyle(tint)
             Text(label)
                 .font(.caption2)

@@ -1,0 +1,117 @@
+name: Dev build (Entitle)
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Generate app icon
+        run: python3 samples/make_icon.py Entitle/Entitle/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+
+      - name: Test engine on sample IPAs
+        run: |
+          set -euo pipefail
+          python3 samples/make_test_ipa.py /tmp/entitle-test
+          swiftc -O -parse-as-library \
+            Entitle/Entitle/Models/EntitlementModels.swift \
+            Entitle/Entitle/Engine/ByteReader.swift \
+            Entitle/Entitle/Engine/ZipArchive.swift \
+            Entitle/Entitle/Engine/EntitlementPlist.swift \
+            Entitle/Entitle/Engine/CodeSignatureReader.swift \
+            Entitle/Entitle/Engine/EntitlementLog.swift \
+            Entitle/Entitle/Engine/EntitlementEngine.swift \
+            Entitle/Entitle/Services/AppPaths.swift \
+            samples/EngineTests.swift \
+            -o /tmp/entitle-engine-tests
+          /tmp/entitle-engine-tests /tmp/entitle-test
+
+      - name: Archive app
+        working-directory: Entitle
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project Entitle.xcodeproj \
+            -scheme Entitle \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/Entitle.xcarchive \
+            -derivedDataPath build/DerivedData \
+            MARKETING_VERSION="1.0.0" \
+            CURRENT_PROJECT_VERSION="1" \
+            TARGETED_DEVICE_FAMILY="1" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=NO \
+            archive 2>&1 | tee xcodebuild.log | tail -120
+
+      - name: Show build result
+        if: always()
+        working-directory: Entitle
+        run: |
+          grep -n -E "error:|fatal error:|BUILD FAILED|ARCHIVE FAILED|ARCHIVE SUCCEEDED" xcodebuild.log | head -160 || echo "no matching lines"
+          grep -E "error:" xcodebuild.log | head -40 | while IFS= read -r line; do
+            clean=$(printf '%s' "$line" | tr -d '\r' | cut -c1-900)
+            echo "::error::${clean}"
+          done
+
+      - name: Package unsigned IPA
+        run: |
+          set -euo pipefail
+          APP="Entitle/build/Entitle.xcarchive/Products/Applications/Entitle.app"
+          if [ ! -d "$APP" ]; then
+            echo "App not found at $APP"
+            find Entitle/build -maxdepth 5 -name "*.app" -o -name "*.xcarchive" || true
+            exit 1
+          fi
+          rm -rf Payload Entitle.ipa
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry Entitle.ipa Payload/
+          echo "Bundle id:"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist"
+          echo "App version:"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist"
+          echo "Build:"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist"
+          echo "IPA contents:"
+          unzip -l Entitle.ipa | head -30
+          echo "Binary architecture:"
+          file "Payload/Entitle.app/Entitle"
+          lipo -archs "Payload/Entitle.app/Entitle" || true
+          plutil -lint "Payload/Entitle.app/Info.plist"
+          ls -lh Entitle.ipa
+
+      - name: Verify unsigned IPA
+        run: |
+          set -euo pipefail
+          rm -rf verify && mkdir verify && cd verify
+          unzip -q ../Entitle.ipa
+          test -f Payload/Entitle.app/Info.plist
+          test -f Payload/Entitle.app/Entitle
+          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' Payload/Entitle.app/Info.plist)
+          echo "Found bundle id: $BUNDLE_ID"
+          test "$BUNDLE_ID" = "com.frankie.entitle"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :UIFileSharingEnabled' Payload/Entitle.app/Info.plist)" = "true"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Payload/Entitle.app/Info.plist)" = "1.0.0"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' Payload/Entitle.app/Info.plist)" = "1"
+          echo "IPA is valid and unsigned."
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Entitle-ipa-dev
+          path: Entitle.ipa
+          if-no-files-found: error

@@ -1,3 +1,4 @@
+# Dev-only test workflow for the work branch. Not part of main.
 name: Dev build (Entitle)
 
 on:

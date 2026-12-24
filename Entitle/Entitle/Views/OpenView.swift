@@ -99,7 +99,7 @@ struct OpenView: View {
                     }
                 }
 
-                Text("Version 1.0.0 (1)")
+                Text("Version 1.0.0 (2)")
                     .font(.caption2)
                     .foregroundStyle(Theme.faint)
                     .padding(.bottom, 12)

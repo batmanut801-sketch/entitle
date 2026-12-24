@@ -75,5 +75,6 @@ struct ContentView: View {
         .onOpenURL { url in
             store.handleOpenURL(url)
         }
+        .environmentObject(store)
     }
 }

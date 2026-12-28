@@ -5,7 +5,7 @@ Entitle is a standalone SwiftUI iPhone app that reads the entitlements in an IPA
 - Bundle id: `com.frankie.entitle`
 - iOS 17 or later, iPhone, SwiftUI, dark look
 - Version 1.0.5 (build 5)
-- Download: [Entitle.ipa](https://github.com/batmanut801-sketch/entitle/releases/download/ipa-5/Entitle.ipa) (unsigned, from release `ipa-5`)
+- Download: [Entitle.ipa](https://github.com/batmanut801-sketch/entitle/releases/download/1.0.5/Entitle.ipa) (unsigned, from release `1.0.5`)
 
 ## What the app does
 
@@ -20,7 +20,7 @@ Entitle is a standalone SwiftUI iPhone app that reads the entitlements in an IPA
 
 ## Build and release
 
-The single workflow `.github/workflows/build.yml` runs on pushes to `main` and on manual dispatch. It runs on `macos-15-intel`, generates the app icon, tests the engine on sample IPAs (profile, code signature, fat binary, missing files and plist value types), archives the app with `xcodebuild` and `CODE_SIGNING_ALLOWED=NO`, packages `Payload/` into `Entitle.ipa`, checks the bundle id and version, and publishes the GitHub release `ipa-<run_number>` with asset `Entitle.ipa`.
+The single workflow `.github/workflows/build.yml` runs on pushes to `main` and on manual dispatch. It runs on `macos-15-intel`, generates the app icon, tests the engine on sample IPAs (profile, code signature, fat binary, missing files and plist value types), archives the app with `xcodebuild` and `CODE_SIGNING_ALLOWED=NO`, packages `Payload/` into `Entitle.ipa`, checks the bundle id and version, and publishes the GitHub release `1.0.<run_number>` with asset `Entitle.ipa`.
 
 ## Project layout
 

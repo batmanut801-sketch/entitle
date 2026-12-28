@@ -119,7 +119,7 @@ jobs:
           path: Entitle.ipa
           if-no-files-found: error
 
-      - name: Publish release ipa-${{ github.run_number }}
+      - name: Publish release ${{ github.run_number }}
         if: success()
         env:
           GH_TOKEN: ${{ github.token }}
@@ -127,12 +127,12 @@ jobs:
           set -euo pipefail
           VERSION="1.0.${{ github.run_number }}"
           BUILD="${{ github.run_number }}"
-          TAG="ipa-${BUILD}"
+          TAG="${VERSION}"
           NOTES="Unsigned Entitle IPA (iOS 17+, arm64), version ${VERSION} (build ${BUILD}), bundle id com.frankie.entitle, from run ${{ github.run_id }}.
           Reads entitlements from embedded.mobileprovision and the app binary code signature, merges them, shows a diff note, edits keys with their real plist types, and exports entitlements-<appname>.plist as an XML plist to On My iPhone > Entitle."
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" Entitle.ipa --repo "$GITHUB_REPOSITORY" --clobber
-            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "Entitle ${VERSION} (build ${BUILD})" --notes "$NOTES"
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "Entitle ${VERSION} (build ${BUILD})" --notes "$NOTES" --latest
           else
-            gh release create "$TAG" Entitle.ipa --repo "$GITHUB_REPOSITORY" --title "Entitle ${VERSION} (build ${BUILD})" --notes "$NOTES"
+            gh release create "$TAG" Entitle.ipa --repo "$GITHUB_REPOSITORY" --title "Entitle ${VERSION} (build ${BUILD})" --notes "$NOTES" --latest
           fi

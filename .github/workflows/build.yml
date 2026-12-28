@@ -49,8 +49,8 @@ jobs:
             -destination 'generic/platform=iOS' \
             -archivePath build/Entitle.xcarchive \
             -derivedDataPath build/DerivedData \
-            MARKETING_VERSION="1.0.0" \
-            CURRENT_PROJECT_VERSION="4" \
+            MARKETING_VERSION="1.0.${{ github.run_number }}" \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
             TARGETED_DEVICE_FAMILY="1" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
@@ -96,6 +96,8 @@ jobs:
           ls -lh Entitle.ipa
 
       - name: Verify unsigned IPA
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
         run: |
           set -euo pipefail
           rm -rf verify && mkdir verify && cd verify
@@ -106,8 +108,8 @@ jobs:
           echo "Found bundle id: $BUNDLE_ID"
           test "$BUNDLE_ID" = "com.frankie.entitle"
           test "$(/usr/libexec/PlistBuddy -c 'Print :UIFileSharingEnabled' Payload/Entitle.app/Info.plist)" = "true"
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Payload/Entitle.app/Info.plist)" = "1.0.0"
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' Payload/Entitle.app/Info.plist)" = "4"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Payload/Entitle.app/Info.plist)" = "1.0.${RUN_NUMBER}"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' Payload/Entitle.app/Info.plist)" = "${RUN_NUMBER}"
           echo "IPA is valid and unsigned."
 
       - name: Upload IPA artifact
@@ -123,12 +125,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          TAG="ipa-${{ github.run_number }}"
-          NOTES="Unsigned Entitle IPA (iOS 17+, arm64), version 1.0.0 (build 4), bundle id com.frankie.entitle, from run ${{ github.run_id }}.
+          VERSION="1.0.${{ github.run_number }}"
+          BUILD="${{ github.run_number }}"
+          TAG="ipa-${BUILD}"
+          NOTES="Unsigned Entitle IPA (iOS 17+, arm64), version ${VERSION} (build ${BUILD}), bundle id com.frankie.entitle, from run ${{ github.run_id }}.
           Reads entitlements from embedded.mobileprovision and the app binary code signature, merges them, shows a diff note, edits keys with their real plist types, and exports entitlements-<appname>.plist as an XML plist to On My iPhone > Entitle."
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" Entitle.ipa --repo "$GITHUB_REPOSITORY" --clobber
-            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "Entitle 1.0.0 (build 4)" --notes "$NOTES"
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "Entitle ${VERSION} (build ${BUILD})" --notes "$NOTES"
           else
-            gh release create "$TAG" Entitle.ipa --repo "$GITHUB_REPOSITORY" --title "Entitle 1.0.0 (build 4)" --notes "$NOTES"
+            gh release create "$TAG" Entitle.ipa --repo "$GITHUB_REPOSITORY" --title "Entitle ${VERSION} (build ${BUILD})" --notes "$NOTES"
           fi
